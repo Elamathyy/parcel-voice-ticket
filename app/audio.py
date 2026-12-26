@@ -12,6 +12,10 @@ class InvalidAudio(ValueError):
     """The upload cannot be decoded within the supported limits."""
 
 
+class MissingAudio(InvalidAudio):
+    """A valid video may have no audio stream."""
+
+
 def extract_audio(source: Path, destination: Path, extension: str) -> None:
     import imageio_ffmpeg
 
@@ -25,6 +29,8 @@ def extract_audio(source: Path, destination: Path, extension: str) -> None:
         result = subprocess.run(command, capture_output=True, timeout=60, check=False)
     except subprocess.TimeoutExpired as exc:
         raise InvalidAudio("Audio decoding timed out.") from exc
+    if result.returncode and b"matches no streams" in result.stderr:
+        raise MissingAudio("The video contains no audio track.")
     if result.returncode or not destination.exists():
         raise InvalidAudio("No readable audio track. Upload a video or audio file with speech.")
     try:

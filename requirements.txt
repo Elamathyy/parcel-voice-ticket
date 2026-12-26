@@ -1,7 +1,11 @@
-fastapi>=0.115,<1
-uvicorn>=0.30,<1
-python-multipart>=0.0.18,<1
+fastapi==0.168.5
+uvicorn==0.58.0
+python-multipart==0.0.37
 faster-whisper==1.2.1
-imageio-ffmpeg>=0.6,<0.7
-pytest>=8,<10
-httpx>=0.27,<1
+imageio-ffmpeg==0.6.0
+pytest==9.2.0
+httpx==0.29.0
+ultralytics==8.4.260
+langchain-ollama==1.2.0
+langchain-core==1.9.6
+pydantic==2.14.4

@@ -21,6 +21,11 @@ def wav_bytes(seconds=1):
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "DB_PATH", tmp_path / "tickets.sqlite3")
+    monkeypatch.setattr(main, "build_draft", lambda text, frames, available: {
+        "summary": text or "No speech detected. Review manually.", "needs_human_review": True,
+        "priority": "unassigned", "damage_types": [], "review_reasons": ["Review required"],
+        "generation": "test", "damage_model": "missing",
+    })
     return TestClient(main.app)
 
 
@@ -58,3 +63,16 @@ def test_empty_transcript_requires_review(client, monkeypatch):
     assert response.status_code == 201
     assert response.json()["needs_human_review"] is True
     assert "No speech" in response.json()["summary"]
+
+
+def test_human_review_is_saved(client, monkeypatch):
+    monkeypatch.setattr(main, "transcribe", lambda _: ("The parcel is torn.", "en"))
+    ticket = client.post("/tickets", files={"file": ("parcel.wav", wav_bytes(), "audio/wav")}).json()
+    response = client.patch(f"/tickets/{ticket['id']}/review", json={"priority": "medium", "note": "Checked recording."})
+    assert response.status_code == 200
+    reviewed = response.json()
+    assert not reviewed["needs_human_review"]
+    assert reviewed["priority"] == "medium"
+    assert reviewed["human_review"]["note"] == "Checked recording."
+    assert client.patch("/tickets/99999/review", json={"priority": "low"}).status_code == 404
+    assert client.patch(f"/tickets/{ticket['id']}/review", json={"priority": "urgent"}).status_code == 422
