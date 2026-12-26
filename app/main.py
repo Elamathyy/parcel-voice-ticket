@@ -26,8 +26,9 @@ log = logging.getLogger(__name__)
 
 
 @app.get("/", include_in_schema=False)
+@app.get("/workspace", include_in_schema=False)
 def home():
-    return FileResponse(ROOT / "web" / "index.html")
+    return FileResponse(ROOT / "web" / "index.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/health")
