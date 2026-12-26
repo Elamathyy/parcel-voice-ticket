@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parcel Voice Ticket</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;background:#eef3f7;color:#18283a;margin:0}
+    main{max-width:760px;margin:36px auto;padding:0 18px}
+    section,article{background:white;border:1px solid #d5e0e8;border-radius:14px;padding:20px;margin:14px 0}
+    h1{margin-bottom:4px}button{background:#126b72;color:white;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+    input{max-width:100%;margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+    .muted{color:#52687b}.flag{color:#915300;font-weight:600}
+  </style>
+</head>
+<body><main>
+  <h1>Parcel Voice Ticket</h1>
+  <p class="muted">Local prototype · Audio transcription and ticket storage</p>
+  <section>
+    <form id="upload">
+      <label for="file"><strong>Upload a parcel complaint</strong></label><br>
+      <input id="file" name="file" type="file" accept=".mp4,.mov,.m4a,.wav,.mp3" required><br>
+      <button id="send">Create ticket</button>
+    </form>
+    <p class="muted">Up to 25 MB and 60 seconds of audio. Use fictional complaints.</p>
+    <p id="status" role="status"></p>
+  </section>
+  <h2>Tickets</h2><div id="tickets"></div>
+</main>
+<script>
+const form = document.getElementById('upload');
+const status = document.getElementById('status');
+const list = document.getElementById('tickets');
+const send = document.getElementById('send');
+function showTicket(t) {
+  const card = document.createElement('article');
+  for (const [tag, text, cls] of [
+    ['h3', 'Ticket #' + t.id, ''], ['p', t.created_at + ' · ' + t.language, 'muted'],
+    ['p', 'Human review required', 'flag'], ['p', t.summary, ''], ['pre', t.transcript || 'No speech detected.', '']
+  ]) {
+    const el = document.createElement(tag); el.textContent = text; el.className = cls; card.append(el);
+  }
+  list.append(card);
+}
+async function refresh() {
+  const response = await fetch('/tickets');
+  if (!response.ok) throw new Error('Could not load tickets.');
+  const tickets = await response.json();
+  list.replaceChildren();
+  if (!tickets.length) list.textContent = 'No tickets yet.';
+  tickets.forEach(showTicket);
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault(); send.disabled = true; status.textContent = 'Transcribing locally. First run may download the model…';
+  try {
+    const response = await fetch('/tickets', {method:'POST', body:new FormData(form)});
+    const data = await response.json();
+    if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Upload failed.');
+    await refresh(); status.textContent = 'Ticket #' + data.id + ' created.'; form.reset();
+  } catch (error) { status.textContent = error.message; }
+  finally { send.disabled = false; }
+});
+refresh().catch(error => { status.textContent = error.message; });
+</script></body></html>
