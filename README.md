@@ -1,5 +1,11 @@
 # Parcel Voice Ticket
 
+## Public interactive demo
+
+[Open the hosted review demo](https://parcel-voice-ticket-elamathy.netlify.app/). This lightweight Netlify demo accepts fictional transcripts and reviewer-selected evidence, then calls a rule-based ticket endpoint. It does not run Whisper, YOLO or Ollama. Use the local application below for the complete pipeline.
+
+The demo source is in `public-demo/` and its Netlify function is in `public-demo/netlify/functions/`.
+
 A local video-complaint workspace. Upload a short recording, transcribe speech with faster-whisper, sample video frames, optionally run a custom YOLO damage detector, and draft a structured ticket with LangChain and Ollama. SQLite stores the ticket and selected evidence frames.
 
 ## Current capability

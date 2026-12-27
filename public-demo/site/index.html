@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parcel Voice | Review workspace</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="brand"><span class="mark">P</span><div>Parcel Voice <small>Review workspace</small></div></div><a href="https://github.com/Elamathyy/parcel-voice-ticket">View source ↗</a></header>
+<main><section class="intro"><div class="eyebrow">INTERACTIVE DEMO · SUPPORT OPERATIONS</div><h1>Review a damaged delivery</h1><p>Turn a fictional complaint into a structured ticket and review the evidence before assigning priority.</p></section>
+<div class="layout"><section class="panel"><h2>1. Complaint details</h2><p class="muted">Choose an example or enter a fictional transcript.</p>
+<div class="examples"><button data-example="torn">Torn parcel</button><button data-example="wet">Wet parcel</button><button data-example="crushed">Crushed parcel</button></div>
+<label for="transcript">Customer transcript</label><textarea id="transcript" maxlength="1200" rows="5" placeholder="Describe the delivery problem"></textarea>
+<fieldset><legend>Visual evidence observed by reviewer</legend><label><input type="checkbox" value="torn"> Torn</label><label><input type="checkbox" value="crushed"> Crushed</label><label><input type="checkbox" value="wet"> Wet</label></fieldset>
+<button class="primary" id="generate">Create draft ticket →</button><p id="error" role="alert"></p></section>
+<section class="panel"><h2>2. Ticket review</h2><div id="result" aria-live="polite"><p class="empty">Your draft will appear here.</p></div></section></div>
+<section class="notice"><strong>Demo scope</strong><p>This hosted workspace uses a rule-based ticket endpoint and reviewer-selected evidence. Whisper, YOLO and Ollama run in the full local application. No videos or personal data are needed. Drafts are kept only in this browser session.</p></section>
+</main><script src="/app.js"></script></body></html>
